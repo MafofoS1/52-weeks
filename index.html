@@ -192,9 +192,10 @@ $("#bg").addEventListener("click",function(e){if(e.target.id==="bg")close()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
 function num(el){var v=parseFloat(String(el.value).replace(",","."));return isNaN(v)?null:r2(v)}
 
+function clr(el,cb){el.addEventListener("focus",function(){el.dataset.o=el.value;el.placeholder=el.value;el.value=""});el.addEventListener("blur",function(){if(el.value==="")el.value=el.dataset.o;if(cb)cb()})}
 function openWeek(i){
   var s=open('<div class="sh"><h3>Týždeň '+(i+1)+'</h3><button class="x" id="cl" aria-label="Zavrieť">✕</button></div><div class="amtbox"><input id="wa" type="number" inputmode="decimal" step="0.01" min="0" aria-label="Suma v tomto týždni"></div><div class="stp"><button data-d="-1">−1 €</button><button data-d="1">+1 €</button><button data-d="5">+5 €</button></div><div class="preview" style="text-align:center">Podľa plánu: <b>'+money(plan(i))+'</b>. Ostatné týždne sa nezmenia.</div><button class="btn" id="ok">Uložiť</button>'+(S.over[i]==null?'':'<button class="btn alt" id="rs">Vrátiť sumu z plánu</button>'));
-  var inp=s.querySelector("#wa");inp.value=amt(i);
+  var inp=s.querySelector("#wa");inp.value=amt(i);clr(inp);
   s.querySelector("#cl").onclick=close;
   s.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){inp.value=Math.max(0,r2((num(inp)||0)+(+b.dataset.d)))}});
   s.querySelector("#ok").onclick=function(){var v=num(inp);if(v==null||v<0){inp.focus();return}if(v===plan(i))delete S.over[i];else S.over[i]=v;save();close();render()};
@@ -206,7 +207,7 @@ function openSetup(first){
   s.querySelector("#n").value=d.name;s.querySelector("#st").value=d.start;s.querySelector("#in").value=d.inc;s.querySelector("#dt").value=d.date;
   function vals(){var a=num(s.querySelector("#st")),b=num(s.querySelector("#in"));return{start:a==null?0:a,inc:b==null?0:b}}
   function pv(){var v=vals(),t=0;for(var i=0;i<52;i++)t+=v.start+i*v.inc;s.querySelector("#pv").innerHTML='Posledný týždeň: <b>'+money(r2(v.start+51*v.inc))+'</b><br>Cieľ za 52 týždňov: <b>'+money(r2(t))+'</b>'}
-  s.querySelector("#st").oninput=pv;s.querySelector("#in").oninput=pv;pv();
+  s.querySelector("#st").oninput=pv;s.querySelector("#in").oninput=pv;pv();clr(s.querySelector("#st"),pv);clr(s.querySelector("#in"),pv);clr(s.querySelector("#n"));
   s.querySelector("#ok").onclick=function(){var v=vals(),dt=s.querySelector("#dt").value||d.date;S={name:s.querySelector("#n").value.trim()||"Moja výzva",start:v.start,inc:v.inc,date:dt,over:d.over,done:d.done};save();close();render()};
   if(first)return;
   s.querySelector("#cl").onclick=close;
