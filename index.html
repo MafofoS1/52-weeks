@@ -88,6 +88,36 @@ textarea{min-height:80px;font:12px/1.4 ui-monospace,monospace}
 .preview b{color:var(--ink);font:700 18px var(--rd)}
 .hide{display:none!important}
 .empty{padding:70px 0 20px}.empty h1{font:700 38px/1.1 var(--rd);margin:14px 0 8px;letter-spacing:-.03em}.empty p{color:var(--mute);margin:0 0 6px}
+.welcome{min-height:calc(100dvh - 60px);display:flex;flex-direction:column;justify-content:space-between;padding:36px 0 18px;gap:26px}
+.wl{text-align:center}
+.wring{position:relative;width:136px;height:136px;margin:18px auto 24px}
+.wring svg{width:100%;height:100%;transform:rotate(-90deg);filter:drop-shadow(0 0 14px color-mix(in srgb,var(--ok) 50%,transparent))}
+.wring b{position:absolute;inset:0;display:grid;place-items:center;font:700 38px var(--rd);letter-spacing:-.03em}
+.welcome h1{font:700 40px/1.1 var(--rd);margin:0 0 10px;letter-spacing:-.03em}
+.welcome p{color:var(--mute);margin:0 auto;max-width:300px;font-size:16px}
+.wf{background:var(--surface);border-radius:22px;overflow:hidden}
+.wf div{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;font-size:15px}
+.wf div+div{border-top:1px solid var(--line)}
+.wf i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-top:7px}
+.btn.big{padding:18px;font-size:17px;border-radius:20px;box-shadow:0 14px 30px -14px rgba(0,199,190,.8);margin-top:0}
+.sheet{border-radius:30px 30px 0 0;padding:8px 18px calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet::before{margin:6px auto 10px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 14px}
+.sh h3{margin:0;font:700 24px var(--rd)}
+.x{width:32px;height:32px;border-radius:50%;background:var(--surface);color:var(--mute);display:grid;place-items:center;font-size:15px}
+.grp{background:var(--surface);border-radius:18px;overflow:hidden}
+.fr,.act{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;min-height:52px;position:relative;width:100%;text-align:left;font-size:16px}
+.fr+.fr::before,.act+.act::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line)}
+.fr label{margin:0;color:var(--ink);font-size:16px;flex:none}
+.fr input{background:transparent;text-align:right;padding:14px 0;font-size:16px;border-radius:0}
+.fr input:focus{outline:none}
+.act.warn{color:#FF453A}
+.amtbox input{background:none;text-align:center;font:700 58px/1.1 var(--rd);letter-spacing:-.03em;padding:8px 0}
+.amtbox input:focus{outline:none}
+.stp{display:flex;justify-content:center;gap:10px;margin:2px 0 6px}
+.stp button{padding:10px 18px;border-radius:14px;background:var(--surface);font-weight:700}
+.btn{background:linear-gradient(135deg,#34C759,#00C7BE);color:#fff}
+.btn.alt{background:var(--surface);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -129,7 +159,7 @@ function tog(i){if(S.done[i])delete S.done[i];else S.done[i]=1;save();var y=scro
 function render(){
   var app=$("#app");app.innerHTML="";
   if(!S){
-    app.appendChild(mk('<div class="empty"><div class="icon" style="width:56px;height:56px;border-radius:18px;font-size:26px">🌱</div><h1>52 Týždňov</h1><p>Každý týždeň odložíš o trochu viac. Nastav začiatok a prírastok, zvyšok spočítam ja.</p><button class="btn" id="mkc">Vytvoriť výzvu</button></div>'));
+    app.appendChild(mk('<div class="welcome"><div class="wl"><div class="wring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34C759"/><stop offset="1" stop-color="#00C7BE"/></linearGradient></defs><circle class="tr" cx="60" cy="60" r="50"/><circle class="pg" cx="60" cy="60" r="50" stroke="url(#g2)" style="stroke-dasharray:314;stroke-dashoffset:88"/></svg><b>52</b></div><h1>52 Týždňov</h1><p>Jednoduchá sporivá výzva. Každý týždeň odložíš o trochu viac.</p></div><div class="wf"><div><i></i><span>Plán na všetkých 52 týždňov sa vypočíta sám z úvodnej sumy a prírastku</span></div><div><i></i><span>Ktorýkoľvek týždeň môžeš upraviť ručne bez zmeny celého plánu</span></div><div><i></i><span>Súkromné, len pre teba, funguje aj bez internetu</span></div></div><button class="btn big" id="mkc">Vytvoriť výzvu</button></div>'));
     $("#mkc").onclick=function(){openSetup(true)};return;
   }
   var tot=sum(amt),pl=sum(plan),saved=sum(function(i){return S.done[i]?amt(i):0}),cnt=0,nx=-1,i;
@@ -163,25 +193,27 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
 function num(el){var v=parseFloat(String(el.value).replace(",","."));return isNaN(v)?null:r2(v)}
 
 function openWeek(i){
-  var s=open('<h3>Týždeň '+(i+1)+'</h3><label for="wa">Suma v tomto týždni (€)</label><input id="wa" type="number" inputmode="decimal" step="0.01" min="0"><div class="preview">Podľa plánu: <b>'+money(plan(i))+'</b>. Ostatné týždne sa nezmenia.</div><button class="btn" id="ok">Uložiť sumu</button><button class="btn alt'+(S.over[i]==null?' hide':'')+'" id="rs">Vrátiť sumu z plánu</button>');
+  var s=open('<div class="sh"><h3>Týždeň '+(i+1)+'</h3><button class="x" id="cl" aria-label="Zavrieť">✕</button></div><div class="amtbox"><input id="wa" type="number" inputmode="decimal" step="0.01" min="0" aria-label="Suma v tomto týždni"></div><div class="stp"><button data-d="-1">−1 €</button><button data-d="1">+1 €</button><button data-d="5">+5 €</button></div><div class="preview" style="text-align:center">Podľa plánu: <b>'+money(plan(i))+'</b>. Ostatné týždne sa nezmenia.</div><button class="btn" id="ok">Uložiť</button>'+(S.over[i]==null?'':'<button class="btn alt" id="rs">Vrátiť sumu z plánu</button>'));
   var inp=s.querySelector("#wa");inp.value=amt(i);
+  s.querySelector("#cl").onclick=close;
+  s.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){inp.value=Math.max(0,r2((num(inp)||0)+(+b.dataset.d)))}});
   s.querySelector("#ok").onclick=function(){var v=num(inp);if(v==null||v<0){inp.focus();return}if(v===plan(i))delete S.over[i];else S.over[i]=v;save();close();render()};
-  s.querySelector("#rs").onclick=function(){delete S.over[i];save();close();render()};
+  var rs=s.querySelector("#rs");if(rs)rs.onclick=function(){delete S.over[i];save();close();render()};
 }
 function openSetup(first){
   var d=S||{name:"Moja výzva",start:1,inc:1,date:new Date().toISOString().slice(0,10),over:{},done:{}};
-  var s=open('<h3>'+(first?"Nová výzva":"Nastavenia")+'</h3><label for="n">Názov výzvy</label><input id="n" maxlength="40"><div class="two"><div><label for="st">Prvý týždeň (€)</label><input id="st" type="number" inputmode="decimal" step="0.01" min="0"></div><div><label for="in">Týždenný prírastok (€)</label><input id="in" type="number" inputmode="decimal" step="0.01" min="0"></div></div><label for="dt">Dátum začiatku</label><input id="dt" type="date"><div class="preview" id="pv"></div><button class="btn" id="ok">'+(first?"Spustiť výzvu":"Uložiť nastavenia")+'</button>'+(first?'':'<p class="note">Ručne upravené týždne ostanú zachované aj po zmene plánu. '+(cloudOk?'Dáta sa automaticky ukladajú aj do tvojho účtu.':'Dáta sú uložené v tomto telefóne.')+'</p><label for="bk">Záloha údajov</label><textarea id="bk"></textarea><button class="btn alt" id="shr">Zdieľať zálohu</button><button class="btn alt" id="exp">Zobraziť text zálohy</button><button class="btn alt" id="imp">Obnoviť zo zálohy</button><button class="btn alt warn" id="del">Zmazať výzvu</button>')+'<button class="btn alt" id="cl">Zavrieť</button>');
+  var s=open('<div class="sh"><h3>'+(first?"Nová výzva":"Nastavenia")+'</h3>'+(first?'':'<button class="x" id="cl" aria-label="Zavrieť">✕</button>')+'</div><div class="grp"><div class="fr"><label for="n">Názov</label><input id="n" maxlength="40"></div><div class="fr"><label for="st">Prvý týždeň (€)</label><input id="st" type="number" inputmode="decimal" step="0.01" min="0"></div><div class="fr"><label for="in">Prírastok (€)</label><input id="in" type="number" inputmode="decimal" step="0.01" min="0"></div><div class="fr"><label for="dt">Začiatok</label><input id="dt" type="date"></div></div><div class="preview" id="pv"></div><button class="btn" id="ok">'+(first?"Spustiť výzvu":"Uložiť nastavenia")+'</button>'+(first?'':'<p class="note">Ručne upravené týždne ostanú zachované aj po zmene plánu. '+(cloudOk?'Dáta sa automaticky ukladajú aj do tvojho účtu.':'Dáta sú uložené v tomto telefóne.')+'</p><div class="grp" style="margin-top:14px"><button class="act" id="shr">Zdieľať zálohu</button><button class="act" id="exp">Zobraziť text zálohy</button><button class="act" id="imp">Obnoviť zo zálohy</button><button class="act warn" id="del">Zmazať výzvu</button></div><textarea id="bk" aria-label="Záloha údajov" style="margin-top:10px"></textarea>'));
   s.querySelector("#n").value=d.name;s.querySelector("#st").value=d.start;s.querySelector("#in").value=d.inc;s.querySelector("#dt").value=d.date;
   function vals(){var a=num(s.querySelector("#st")),b=num(s.querySelector("#in"));return{start:a==null?0:a,inc:b==null?0:b}}
   function pv(){var v=vals(),t=0;for(var i=0;i<52;i++)t+=v.start+i*v.inc;s.querySelector("#pv").innerHTML='Posledný týždeň: <b>'+money(r2(v.start+51*v.inc))+'</b><br>Cieľ za 52 týždňov: <b>'+money(r2(t))+'</b>'}
   s.querySelector("#st").oninput=pv;s.querySelector("#in").oninput=pv;pv();
-  s.querySelector("#cl").onclick=close;
   s.querySelector("#ok").onclick=function(){var v=vals(),dt=s.querySelector("#dt").value||d.date;S={name:s.querySelector("#n").value.trim()||"Moja výzva",start:v.start,inc:v.inc,date:dt,over:d.over,done:d.done};save();close();render()};
   if(first)return;
+  s.querySelector("#cl").onclick=close;
   var t=s.querySelector("#bk");
   s.querySelector("#shr").onclick=function(){var tx=JSON.stringify(S);if(navigator.share){navigator.share({title:"52 Týždňov – záloha",text:tx}).catch(function(){})}else{t.value=tx;t.select();try{navigator.clipboard.writeText(tx)}catch(e){}}};
   s.querySelector("#exp").onclick=function(){t.value=JSON.stringify(S);t.focus();t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}};
-  s.querySelector("#imp").onclick=function(){try{var o=JSON.parse(t.value);if(typeof o.start!=="number"||typeof o.inc!=="number"||!o.over||!o.done)throw 0;S=o;save();close();render()}catch(e){s.querySelector("#imp").textContent="Záloha nie je platná, vlož celý text zálohy"}};
+  s.querySelector("#imp").onclick=function(){try{var o=JSON.parse(t.value);if(typeof o.start!=="number"||typeof o.inc!=="number"||!o.over||!o.done)throw 0;S=o;save();close();render()}catch(e){s.querySelector("#imp").textContent="Vlož celý text zálohy do poľa nižšie"}};
   var armed=false,db=s.querySelector("#del");
   db.onclick=function(){if(!armed){armed=true;db.textContent="Naozaj zmazať? Ťukni znova";return}S=null;try{localStorage.removeItem(KEY)}catch(e){}push();close();render()};
 }
