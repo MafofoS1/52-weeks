@@ -118,11 +118,29 @@ textarea{min-height:80px;font:12px/1.4 ui-monospace,monospace}
 .stp button{padding:10px 18px;border-radius:14px;background:var(--surface);font-weight:700}
 .btn{background:linear-gradient(135deg,#34C759,#00C7BE);color:#fff}
 .btn.alt{background:var(--surface);color:var(--ink)}
+#splash{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s ease,transform .5s ease}
+#splash.out{opacity:0;transform:scale(1.05);pointer-events:none}
+#splash .wring{margin:0 0 16px}
+#splash h1{font:700 32px var(--rd);margin:0;letter-spacing:-.03em;animation:fade .6s .2s both}
+.sp .pg{stroke-dashoffset:314;animation:spr 1s .1s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes spr{to{stroke-dashoffset:88}}
+.sheet-bg.closing{animation:fadeout .3s both}
+.sheet-bg.closing .sheet{animation:down .32s cubic-bezier(.4,0,1,1) both}
+@keyframes fadeout{from{opacity:1}to{opacity:0}}@keyframes down{from{transform:none}to{transform:translateY(100%)}}
+.sheet{overscroll-behavior:contain}
+.sheet.flash::before{display:none}
+.okw svg{width:92px;height:92px;animation:popin .5s cubic-bezier(.3,1.6,.5,1) both}
+.okc,.okp{fill:none;stroke:var(--ok);stroke-linecap:round;stroke-linejoin:round}
+.okc{stroke-width:3;stroke-dasharray:151;stroke-dashoffset:151;animation:dr .55s ease forwards}
+.okp{stroke-width:4;stroke-dasharray:40;stroke-dashoffset:40;animation:dr .35s .4s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}@keyframes popin{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.okc,.okp{stroke-dashoffset:0!important}.sp .pg{stroke-dashoffset:88!important}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<div id="splash" aria-hidden="true"><div class="wring sp"><svg viewBox="0 0 120 120"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34C759"/><stop offset="1" stop-color="#00C7BE"/></linearGradient></defs><circle class="tr" cx="60" cy="60" r="50"/><circle class="pg" cx="60" cy="60" r="50" stroke="url(#g3)" style="stroke-dasharray:314"/></svg><b>52</b></div><h1>52 Týždňov</h1></div>
 <div class="sheet-bg" id="bg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <script>
 (function(){
@@ -186,8 +204,12 @@ function render(){
   app.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){tog(+b.dataset.c)}});
   app.querySelectorAll("[data-e]").forEach(function(b){b.onclick=function(){openWeek(+b.dataset.e)}});
 }
-function open(html){var s=$("#sheet");s.innerHTML=html;$("#bg").classList.add("open");return s}
-function close(){$("#bg").classList.remove("open")}
+var lockY=0;
+function lock(){var b=document.body.style;if(b.position==="fixed")return;lockY=scrollY;b.position="fixed";b.top=-lockY+"px";b.left="0";b.right="0";b.width="100%"}
+function unlock(){var b=document.body.style;if(b.position!=="fixed")return;b.position="";b.top="";b.left="";b.right="";b.width="";scrollTo(0,lockY)}
+function open(html){var s=$("#sheet"),bg=$("#bg");s.style.cssText="";s.className="sheet";s.innerHTML=html;bg.classList.remove("closing");bg.classList.add("open");lock();s.style.overflowY=s.scrollHeight>s.clientHeight+1?"auto":"hidden";return s}
+function close(){var bg=$("#bg");if(!bg.classList.contains("open")||bg.classList.contains("closing"))return;bg.classList.add("closing");setTimeout(function(){bg.classList.remove("open","closing");var s=$("#sheet");s.style.cssText="";s.className="sheet";unlock()},330)}
+function flash(){var s=$("#sheet"),h=s.offsetHeight;s.classList.add("flash");s.style.minHeight=h+"px";s.style.overflowY="hidden";s.style.display="flex";s.style.alignItems="center";s.style.justifyContent="center";s.innerHTML='<div class="okw" role="status" aria-label="Uložené"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="okc" cx="26" cy="26" r="24"/><path class="okp" d="M15 27l8 8 14-16"/></svg></div>';setTimeout(close,1000)}
 $("#bg").addEventListener("click",function(e){if(e.target.id==="bg")close()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
 function num(el){var v=parseFloat(String(el.value).replace(",","."));return isNaN(v)?null:r2(v)}
@@ -198,8 +220,8 @@ function openWeek(i){
   var inp=s.querySelector("#wa");inp.value=amt(i);clr(inp);
   s.querySelector("#cl").onclick=close;
   s.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){inp.value=Math.max(0,r2((num(inp)||0)+(+b.dataset.d)))}});
-  s.querySelector("#ok").onclick=function(){var v=num(inp);if(v==null||v<0){inp.focus();return}if(v===plan(i))delete S.over[i];else S.over[i]=v;save();close();render()};
-  var rs=s.querySelector("#rs");if(rs)rs.onclick=function(){delete S.over[i];save();close();render()};
+  s.querySelector("#ok").onclick=function(){var v=num(inp);if(v==null||v<0){inp.focus();return}if(v===plan(i))delete S.over[i];else S.over[i]=v;save();render();flash()};
+  var rs=s.querySelector("#rs");if(rs)rs.onclick=function(){delete S.over[i];save();render();flash()};
 }
 function openSetup(first){
   var d=S||{name:"Moja výzva",start:1,inc:1,date:new Date().toISOString().slice(0,10),over:{},done:{}};
@@ -208,18 +230,19 @@ function openSetup(first){
   function vals(){var a=num(s.querySelector("#st")),b=num(s.querySelector("#in"));return{start:a==null?0:a,inc:b==null?0:b}}
   function pv(){var v=vals(),t=0;for(var i=0;i<52;i++)t+=v.start+i*v.inc;s.querySelector("#pv").innerHTML='Posledný týždeň: <b>'+money(r2(v.start+51*v.inc))+'</b><br>Cieľ za 52 týždňov: <b>'+money(r2(t))+'</b>'}
   s.querySelector("#st").oninput=pv;s.querySelector("#in").oninput=pv;pv();clr(s.querySelector("#st"),pv);clr(s.querySelector("#in"),pv);clr(s.querySelector("#n"));
-  s.querySelector("#ok").onclick=function(){var v=vals(),dt=s.querySelector("#dt").value||d.date;S={name:s.querySelector("#n").value.trim()||"Moja výzva",start:v.start,inc:v.inc,date:dt,over:d.over,done:d.done};save();close();render()};
+  s.querySelector("#ok").onclick=function(){var v=vals(),dt=s.querySelector("#dt").value||d.date;S={name:s.querySelector("#n").value.trim()||"Moja výzva",start:v.start,inc:v.inc,date:dt,over:d.over,done:d.done};save();render();flash()};
   if(first)return;
   s.querySelector("#cl").onclick=close;
   var t=s.querySelector("#bk");
   s.querySelector("#shr").onclick=function(){var tx=JSON.stringify(S);if(navigator.share){navigator.share({title:"52 Týždňov – záloha",text:tx}).catch(function(){})}else{t.value=tx;t.select();try{navigator.clipboard.writeText(tx)}catch(e){}}};
   s.querySelector("#exp").onclick=function(){t.value=JSON.stringify(S);t.focus();t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}};
-  s.querySelector("#imp").onclick=function(){try{var o=JSON.parse(t.value);if(typeof o.start!=="number"||typeof o.inc!=="number"||!o.over||!o.done)throw 0;S=o;save();close();render()}catch(e){s.querySelector("#imp").textContent="Vlož celý text zálohy do poľa nižšie"}};
+  s.querySelector("#imp").onclick=function(){try{var o=JSON.parse(t.value);if(typeof o.start!=="number"||typeof o.inc!=="number"||!o.over||!o.done)throw 0;S=o;save();render();flash()}catch(e){s.querySelector("#imp").textContent="Vlož celý text zálohy do poľa nižšie"}};
   var armed=false,db=s.querySelector("#del");
-  db.onclick=function(){if(!armed){armed=true;db.textContent="Naozaj zmazať? Ťukni znova";return}S=null;try{localStorage.removeItem(KEY)}catch(e){}push();close();render()};
+  db.onclick=function(){if(!armed){armed=true;db.textContent="Naozaj zmazať? Ťukni znova";return}S=null;try{localStorage.removeItem(KEY)}catch(e){}push();render();flash()};
 }
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 load();render();cloudInit();
+setTimeout(function(){var sp=$("#splash");if(!sp)return;sp.classList.add("out");setTimeout(function(){sp.remove()},550)},1400);
 })();
 </script>
 <script>
